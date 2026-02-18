@@ -38,12 +38,12 @@ public class ProductController {
         }
     }
 
-    @GetMapping(produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping
     public ResponseEntity<List<Product>> getAllProducts() {
         return new ResponseEntity<>(productService.getAllProducts(), HttpStatus.OK);
     }
 
-    @GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @GetMapping("/{id}")
     public ResponseEntity<?> getProductById(@PathVariable Long id) {
         Optional<Product> product = productService.getProductById(id);
         if(product.isPresent()) {
@@ -52,7 +52,7 @@ public class ProductController {
         return new ResponseEntity<>("Product not found", HttpStatus.NOT_FOUND);
     }
 
-    @PutMapping(value = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+    @PutMapping("/{id}")
     public ResponseEntity<?> updateProduct(@PathVariable Long id, @RequestBody Product product) {
         String result = productService.updateProduct(id, product);
         if(result.equals("Product updated successfully")) {
@@ -61,12 +61,37 @@ public class ProductController {
         return new ResponseEntity<>(result, HttpStatus.NOT_FOUND);
     }
 
-    @DeleteMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    @DeleteMapping("/{id}")
     public ResponseEntity<?> deleteProduct(@PathVariable Long id) {
         String result = productService.deleteProduct(id);
         if(result.equals("Product deleted successfully")) {
             return new ResponseEntity<>(result, HttpStatus.OK);
         }
         return new ResponseEntity<>(result, HttpStatus.NOT_FOUND);
+    }
+    @GetMapping(value = "/search", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<?> searchByCategory(@RequestBody String categoryName) {
+        List<Product> getproducts = productService.searchByCategory(categoryName);
+        
+        if(getproducts != null) {
+            return new ResponseEntity<>(getproducts, HttpStatus.FOUND);
+        }else{
+            return new ResponseEntity<>("Products with that category are not found", HttpStatus.NOT_FOUND);
+        }
+    }
+
+    @GetMapping("/brand/{brand}")
+    public ResponseEntity<List<Product>> findByBrand(@PathVariable String brand) {
+        return new ResponseEntity<>(productService.findByBrand(brand), HttpStatus.OK);
+    }
+
+    @GetMapping("/price/less/{price}")
+    public ResponseEntity<List<Product>> findByPriceLessThan(@PathVariable Double price) {
+        return new ResponseEntity<>(productService.findByPriceLessThan(price), HttpStatus.OK);
+    }
+
+    @GetMapping("/price/between/{min}/{max}")
+    public ResponseEntity<List<Product>> findByPriceBetween(@PathVariable Double min, @PathVariable Double max) {
+        return new ResponseEntity<>(productService.findByPriceBetween(min, max), HttpStatus.OK);
     }
 }

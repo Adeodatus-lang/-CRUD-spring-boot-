@@ -36,21 +36,42 @@ public class ProductService {
     }
 
     public String updateProduct(Long id, Product product) {
-        Optional<Product> existProduct = productRepository.findById(id);
-        if(existProduct.isPresent()) {
+        Optional<Product> existingProduct = productRepository.findById(id);
+        if(existingProduct.isPresent()) {
             product.setId(id);
             productRepository.save(product);
             return "Product updated successfully";
         }
-        return "Product with id " + id + " not found";
+        return "Product not found";
     }
 
     public String deleteProduct(Long id) {
-        Optional<Product> existProduct = productRepository.findById(id);
-        if(existProduct.isPresent()) {
+        if(productRepository.existsById(id)) {
             productRepository.deleteById(id);
             return "Product deleted successfully";
         }
-        return "Product with id " + id + " not found";
+        return "Product not found";
+    }
+    public List<Product> searchByCategory(String categoryName) {
+
+        List<Product>products= productRepository.findByCategory(categoryName);
+        if(products !=null && !products.isEmpty()) {
+            return products;
+        }else{
+            return null;
+        }
+      
+    }
+
+    public List<Product> findByBrand(String brand) {
+        return productRepository.findByBrand(brand);
+    }
+
+    public List<Product> findByPriceLessThan(Double price) {
+        return productRepository.findByPriceLessThan(price);
+    }
+
+    public List<Product> findByPriceBetween(Double min, Double max) {
+        return productRepository.findByPriceBetween(min, max);
     }
 }
